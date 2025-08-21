@@ -1,0 +1,2895 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Student Information Finder</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: linear-gradient(135deg, #0f0f23 0%, #1a1a2e 100%);
+            color: #e0e0e0;
+            min-height: 100vh;
+            line-height: 1.6;
+        }
+
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 1rem 2rem;
+            background: rgba(16, 16, 35, 0.8);
+            backdrop-filter: blur(10px);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .logo {
+            width: 60px;
+            height: auto;
+            object-fit: contain;
+            border-radius: 8px;
+            box-shadow: 0 4px 15px rgba(59, 130, 246, 0.3);
+            transition: transform 0.3s ease;
+        }
+
+        .logo:hover {
+            transform: scale(1.05);
+        }
+
+        .logo-right {
+            filter: invert(1) brightness(0.7);
+            width: 70px;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+            padding: 2rem;
+        }
+
+        .main-heading {
+            text-align: center;
+            font-size: 2.5rem;
+            font-weight: 700;
+            margin-bottom: 2rem;
+            background: linear-gradient(45deg, #3b82f6, #f97316);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .search-form {
+            background: rgba(30, 30, 50, 0.6);
+            padding: 2rem;
+            border-radius: 20px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            margin-bottom: 2rem;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+        }
+
+        .input-group {
+            margin-bottom: 1.5rem;
+        }
+
+        .search-input {
+            width: 100%;
+            padding: 1rem 1.5rem;
+            font-size: 1.1rem;
+            background: rgba(20, 20, 40, 0.8);
+            border: 2px solid rgba(255, 255, 255, 0.2);
+            border-radius: 12px;
+            color: #e0e0e0;
+            transition: all 0.3s ease;
+            outline: none;
+        }
+
+        .search-input::placeholder {
+            color: #888;
+        }
+
+        .search-input:focus {
+            border-color: #3b82f6;
+            box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.2);
+            transform: translateY(-2px);
+        }
+
+        .button-group {
+            display: flex;
+            gap: 1rem;
+            justify-content: center;
+        }
+
+        .btn {
+            padding: 1rem 2rem;
+            font-size: 1rem;
+            font-weight: 600;
+            border: none;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .btn::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.2), transparent);
+            transition: left 0.5s;
+        }
+
+        .btn:hover::before {
+            left: 100%;
+        }
+
+        .btn-search {
+            background: linear-gradient(45deg, #3b82f6, #1d4ed8);
+            color: white;
+            box-shadow: 0 4px 15px rgba(59, 130, 246, 0.4);
+        }
+
+        .btn-search:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(59, 130, 246, 0.6);
+        }
+
+        .btn-clear {
+            background: linear-gradient(45deg, #f97316, #ea580c);
+            color: white;
+            box-shadow: 0 4px 15px rgba(249, 115, 22, 0.4);
+        }
+
+        .btn-clear:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(249, 115, 22, 0.6);
+        }
+
+        .results-area {
+            min-height: 200px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .student-card {
+            background: rgba(30, 30, 50, 0.8);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 20px;
+            padding: 2rem;
+            width: 100%;
+            backdrop-filter: blur(10px);
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+            animation: slideIn 0.5s ease-out;
+        }
+
+        .student-card h3 {
+            color: #3b82f6;
+            font-size: 1.5rem;
+            margin-bottom: 1.5rem;
+            text-align: center;
+            font-weight: 600;
+        }
+
+        .student-info {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 1rem;
+            margin-bottom: 2rem;
+        }
+
+        .info-item {
+            background: rgba(20, 20, 40, 0.6);
+            padding: 1rem;
+            border-radius: 12px;
+            border-left: 4px solid #3b82f6;
+            transition: all 0.3s ease;
+        }
+
+        .info-item:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 15px rgba(59, 130, 246, 0.3);
+        }
+
+        .info-label {
+            font-weight: 600;
+            color: #3b82f6;
+            font-size: 0.9rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-bottom: 0.5rem;
+        }
+        .info-item.info-item-accent {
+    border-left-color: #f97316; /* يغير لون الخط الجانبي إلى البرتقالي */
+}
+
+.info-item.info-item-accent .info-label {
+    color: #f97316; /* يغير لون كلمة "TIME" و "LAB" إلى البرتقالي */
+}
+
+        .info-value {
+            font-size: 1.1rem;
+            color: #e0e0e0;
+            font-weight: 500;
+        }
+
+        .exam-schedule {
+            margin-top: 2rem;
+        }
+
+        .schedule-title {
+            color: #f97316;
+            font-size: 1.3rem;
+            font-weight: 600;
+            margin-bottom: 1.5rem;
+            text-align: center;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .exam-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1rem;
+        }
+
+        .exam-item {
+            background: rgba(20, 20, 40, 0.6);
+            padding: 1.5rem;
+            border-radius: 12px;
+            border-left: 4px solid #f97316;
+            transition: all 0.3s ease;
+        }
+
+        .exam-item:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 15px rgba(249, 115, 22, 0.3);
+        }
+
+        .exam-item.not-applicable {
+            opacity: 0.6;
+            border-left-color: #6b7280;
+            background: rgba(15, 15, 25, 0.6);
+        }
+
+        .exam-item.not-applicable .exam-name {
+            color: #9ca3af;
+        }
+
+        .exam-item.not-applicable .exam-details {
+            color: #6b7280;
+        }
+
+        .exam-name {
+            font-weight: 700;
+            color: #f97316;
+            font-size: 1.1rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-bottom: 0.8rem;
+        }
+
+        .exam-details {
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+        }
+
+        .exam-time, .exam-date {
+            font-weight: 600;
+            color: #e0e0e0;
+            font-size: 1rem;
+        }
+
+        .exam-location {
+            font-weight: 500;
+            color: #e0e0e0;
+            font-size: 1rem;
+        }
+
+        .not-applicable-text {
+            font-style: italic;
+            color: #9ca3af;
+            font-size: 0.95rem;
+        }
+
+        .error-message {
+            text-align: center;
+            color: #f87171;
+            font-size: 1.2rem;
+            font-weight: 500;
+            background: rgba(248, 113, 113, 0.1);
+            padding: 1.5rem;
+            border-radius: 12px;
+            border: 1px solid rgba(248, 113, 113, 0.3);
+            animation: shake 0.5s ease-in-out;
+        }
+
+        .no-results {
+            text-align: center;
+            color: #888;
+            font-size: 1.1rem;
+            font-style: italic;
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-5px); }
+            75% { transform: translateX(5px); }
+        }
+/* Styling for the Popup */
+.popup {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(16, 16, 35, 0.5); /* خلفية معتمة */
+    backdrop-filter: blur(8px);
+    z-index: 1000;
+    display: none; /* يكون مخفيًا بشكل افتراضي */
+    align-items: center;
+    justify-content: center;
+    padding: 1rem;
+}
+
+.popup-content {
+    background: rgba(30, 30, 50, 0.8);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 20px;
+    padding: 2rem;
+    width: 100%;
+    max-width: 550px;
+    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+    text-align: center;
+    animation: slideIn 0.5s ease-out;
+      position: relative; /* <-- أضف هذا السطر */
+    overflow: hidden;   /* <-- وأضف هذا السطر */
+}
+/* Animated Glowing Border */
+.popup-content::before {
+    content: '';
+    position: absolute;
+    top: -50%;
+    left: -50%;
+    width: 200%;
+    height: 200%;
+    z-index: -1;
+    background: conic-gradient(
+        transparent,
+        transparent,
+        transparent,
+        #f97316, /* اللون البرتقالي الأساسي */
+        #3b82f6, /* اللون الأزرق الأساسي */
+        #f97316, /* يعود للبرتقالي ليكمل الدورة */
+        transparent,
+        transparent
+    );
+    animation: rotateGlow 4s linear infinite;
+}
+
+@keyframes rotateGlow {
+    from {
+        transform: rotate(0deg);
+    }
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+.popup-content p {
+    margin-bottom: 1.5rem;
+    line-height: 1.7;
+    font-size: 1.05rem;
+    color: #e0e0e0;
+}
+
+.popup-content img {
+    max-width: 100%;
+    height: auto;
+    border-radius: 12px;
+    /* التعديل في السطر التالي */
+    margin: 0 auto 2rem; /* هذا السطر يضع الهامش العلوي 0، الأفقي auto، والسفلي 2rem */
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    display: block;  
+    max-height: 200px; /* <-- أضف هذا السطر فقط */
+}
+
+#closePopupBtn {
+    /* إعادة استخدام تصميم الأزرار البرتقالية الموجودة لديك */
+    padding: 1rem 2rem;
+    font-size: 1rem;
+    font-weight: 600;
+    border: none;
+    border-radius: 12px;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    background: linear-gradient(45deg, #f97316, #ea580c);
+    color: white;
+    box-shadow: 0 4px 15px rgba(249, 115, 22, 0.4);
+}
+
+#closePopupBtn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 20px rgba(249, 115, 22, 0.6);
+}
+        @media (max-width: 768px) {
+            .header {
+                padding: 0.5rem 1rem;
+            }
+            
+            .logo {
+                width: 50px;
+            }
+            
+            .container {
+                padding: 1rem;
+            }
+            
+            .main-heading {
+                font-size: 2rem;
+            }
+            
+            .button-group {
+                flex-direction: column;
+            }
+            
+            .btn {
+                width: 100%;
+            }
+            
+            .student-info,
+            .exam-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .main-heading {
+                font-size: 1.8rem;
+            }
+            
+            .search-form {
+                padding: 1.5rem;
+            }
+        }
+        /* ==== وميض ضوئي حول الكارد ==== */
+.glow-border {
+  position: relative;
+  animation: glowing 2s linear infinite;
+}
+
+@keyframes glowing {
+  0%   { box-shadow: 0 0 5px #f97316, 0 0 10px #f97316; }
+  50%  { box-shadow: 0 0 20px #f97316, 0 0 40px #f97316; }
+  100% { box-shadow: 0 0 5px #f97316, 0 0 10px #f97316; }
+}
+
+        
+    </style>
+</head>
+<body>
+    <header class="header">
+        <img src="https://gju.edu.jo/sites/all/themes/bootstrap/images/GJU-LOGO2.png" alt="Left Logo" class="logo">
+      <img src="https://www.gju.edu.jo/sites/default/files/glc.png" alt="Right Logo" class="logo logo-right">
+    </header>
+
+    <div class="container">
+        <h1 class="main-heading">German Exams</h1>
+        
+        <div class="search-form">
+            <div class="input-group">
+                <input 
+                    type="text" 
+                    id="searchInput" 
+                    class="search-input" 
+                  placeholder="Enter your Student ID"
+                >
+            </div>
+            
+            <div class="button-group">
+                <button id="searchBtn" class="btn btn-search">Search</button>
+                <button id="clearBtn" class="btn btn-clear">Clear</button>
+            </div>
+        </div>
+
+        <div id="resultsArea" class="results-area">
+            <div class="no-results">Enter a Participant No or ID to search</div>
+        </div>
+    </div>
+    <!-- ... Your existing content (.container) ends here ... -->
+
+    <!-- الصق كود النافذة المنبثقة هنا -->
+    <div class="popup" id="popup">
+       <div class="popup-content">
+    <p>For the listening section, please bring wired headphones. The PCs in the labs only support connections via AUX and USB Type-A cables. Without headphones, you will not be able to complete the listening section, and a score of 0 will be assigned for this part.</p>
+    <img src="https://github.com/alduaisomar/website/blob/main/images/image8.png?raw=true" alt="Cable Types">
+    <button id="closePopupBtn">Close</button>
+</div>
+    </div>
+
+  
+    <script>
+        // Student data with new structure - Replace with actual data from your image
+      const studentData = [
+    {
+        "id": "20221501100",
+        "studentName": "Abdel Rahman Bashar Abdel Rahman Obied",
+        "section": "D4-1",
+        "lecturer": "Ramze Al-Ozieb",
+        "date": "23. Aug.",
+        "time": "15:00-17:00",
+        "lab": "D016"
+    },
+    {
+        "id": "20211402086",
+        "studentName": "Abdel Rahman Khaled Mohammad Rezeq",
+        "section": "D4-1",
+        "lecturer": "Ramze Al-Ozieb",
+        "date": "23. Aug.",
+        "time": "15:00-17:00",
+        "lab": "D016"
+    },
+    {
+        "id": "20221501068",
+        "studentName": "Abdelrahman Mohammed Ahmad Herzallah",
+        "section": "D4-1",
+        "lecturer": "Ramze Al-Ozieb",
+        "date": "23. Aug.",
+        "time": "15:00-17:00",
+        "lab": "D016"
+    },
+    {
+        "id": "20229501087",
+        "studentName": "Abdallah Wesam Abdallah Alqasem",
+        "section": "D4-2",
+        "lecturer": "Amani Alzaro",
+        "date": "23. Aug.",
+        "time": "15:00-17:00",
+        "lab": "D016"
+    },
+    {
+        "id": "20239501015",
+        "studentName": "Abdelrahman Moh'd Hamed  Qazzaz",
+        "section": "D4-2",
+        "lecturer": "Amani Alzaro",
+        "date": "23. Aug.",
+        "time": "15:00-17:00",
+        "lab": "D016"
+    },
+    {
+        "id": "20222402090",
+        "studentName": "Abdrahman Youniss Khalil Elhamaida",
+        "section": "D4-1",
+        "lecturer": "Ramze Al-Ozieb",
+        "date": "23. Aug.",
+        "time": "15:00-17:00",
+        "lab": "D016"
+    },
+    {
+        "id": "20221501094",
+        "studentName": "Ahmad Moayad Adel Bello",
+        "section": "D4-1",
+        "lecturer": "Ramze Al-Ozieb",
+        "date": "23. Aug.",
+        "time": "15:00-17:00",
+        "lab": "D016"
+    },
+    {
+        "id": "20231501151",
+        "studentName": "Ahmad Waleed Mustafa Al-Madhoun",
+        "section": "D4-1",
+        "lecturer": "Ramze Al-Ozieb",
+        "date": "23. Aug.",
+        "time": "15:00-17:00",
+        "lab": "D016"
+    },
+    {
+        "id": "20221404051",
+        "studentName": "Ahmad Maher Rajeh Habboush",
+        "section": "D4-2",
+        "lecturer": "Amani Alzaro",
+        "date": "23. Aug.",
+        "time": "15:00-17:00",
+        "lab": "D016"
+    },
+    {
+        "id": "20231401007",
+        "studentName": "Ahmad Majed Masoud Abuzouwr",
+        "section": "D4-2",
+        "lecturer": "Amani Alzaro",
+        "date": "23. Aug.",
+        "time": "15:00-17:00",
+        "lab": "D016"
+    },
+    {
+        "id": "20221502111",
+        "studentName": "Baha' Hatem Sabri Al-Halabi",
+        "section": "D4-1",
+        "lecturer": "Ramze Al-Ozieb",
+        "date": "23. Aug.",
+        "time": "15:00-17:00",
+        "lab": "D016"
+    },
+    {
+        "id": "20221404020",
+        "studentName": "Bashar Ala' Abdulraheem Abuelaish",
+        "section": "D4-1",
+        "lecturer": "Ramze Al-Ozieb",
+        "date": "23. Aug.",
+        "time": "15:00-17:00",
+        "lab": "D016"
+    },
+    {
+        "id": "20231602009",
+        "studentName": "Etaf Hussein Abdel Hadi Al-Bashiti",
+        "section": "D4-1",
+        "lecturer": "Ramze Al-Ozieb",
+        "date": "23. Aug.",
+        "time": "15:00-17:00",
+        "lab": "D016"
+    },
+    {
+        "id": "20239405039",
+        "studentName": "Ayah Mahmoud Masoud Nayfeh",
+        "section": "D4-2",
+        "lecturer": "Amani Alzaro",
+        "date": "23. Aug.",
+        "time": "15:00-17:00",
+        "lab": "D016"
+    },
+    {
+        "id": "20212601034",
+        "studentName": "Dina Arkan Yousif Yousif",
+        "section": "D4-2",
+        "lecturer": "Amani Alzaro",
+        "date": "23. Aug.",
+        "time": "15:00-17:00",
+        "lab": "D016"
+    },
+    {
+        "id": "20221402036",
+        "studentName": "Oan Khaled Mohammad Aldabaibeh",
+        "section": "D4-1",
+        "lecturer": "Ramze Al-Ozieb",
+        "date": "23. Aug.",
+        "time": "15:00-17:00",
+        "lab": "D016"
+    },
+    {
+        "id": "20231401014",
+        "studentName": "Omran Jafar Mohammad Jafar",
+        "section": "D4-1",
+        "lecturer": "Ramze Al-Ozieb",
+        "date": "23. Aug.",
+        "time": "15:00-17:00",
+        "lab": "D016"
+    },
+    {
+        "id": "20221501145",
+        "studentName": "Osama Monther Hasan Alhushki",
+        "section": "D4-1",
+        "lecturer": "Ramze Al-Ozieb",
+        "date": "23. Aug.",
+        "time": "15:00-17:00",
+        "lab": "D016"
+    },
+    {
+        "id": "20239402107",
+        "studentName": "Otorshan Firas Ahed Alrajabi",
+        "section": "D4-2",
+        "lecturer": "Amani Alzaro",
+        "date": "23. Aug.",
+        "time": "15:00-17:00",
+        "lab": "D016"
+    },
+    {
+        "id": "20211402129",
+        "studentName": "Tala Nabil A. Hashem",
+        "section": "D4-1",
+        "lecturer": "Ramze Al-Ozieb",
+        "date": "23. Aug.",
+        "time": "15:00-17:00",
+        "lab": "D016"
+    },
+    {
+        "id": "20231505022",
+        "studentName": "Yamin Omar Mohamed Abu Hawash",
+        "section": "D4-1",
+        "lecturer": "Ramze Al-Ozieb",
+        "date": "23. Aug.",
+        "time": "15:00-17:00",
+        "lab": "D016"
+    },
+    {
+        "id": "20219302046",
+        "studentName": "Rnad Nidal Ghanem Elashhab",
+        "section": "D4-2",
+        "lecturer": "Amani Alzaro",
+        "date": "23. Aug.",
+        "time": "15:00-17:00",
+        "lab": "D016"
+    },
+    {
+        "id": "20239504032",
+        "studentName": "Yamen Ziyad Mohammad Abonade",
+        "section": "D4-2",
+        "lecturer": "Amani Alzaro",
+        "date": "23. Aug.",
+        "time": "15:00-17:00",
+        "lab": "D016"
+    },
+    {
+        "id": "20221405174",
+        "studentName": "Amer Nidal Awad Fakhoury",
+        "section": "D4-1",
+        "lecturer": "Ramze Al-Ozieb",
+        "date": "23. Aug.",
+        "time": "15:00-17:00",
+        "lab": "D016"
+    },
+    {
+        "id": "20239103015",
+        "studentName": "Aleen Mutaz Munir Al-Ali",
+        "section": "D4-2",
+        "lecturer": "Amani Alzaro",
+        "date": "23. Aug.",
+        "time": "15:00-17:00",
+        "lab": "D016"
+    },
+    {
+        "id": "20242302063",
+        "studentName": "Ali Yasir Shamil Al-Sammaraiy",
+        "section": "D4-2",
+        "lecturer": "Amani Alzaro",
+        "date": "23. Aug.",
+        "time": "15:00-17:00",
+        "lab": "D016"
+    },
+    {
+        "id": "20229601002",
+        "studentName": "Ali Yousef Ali Alhindawi",
+        "section": "D4-2",
+        "lecturer": "Amani Alzaro",
+        "date": "23. Aug.",
+        "time": "15:00-17:00",
+        "lab": "D016"
+    },
+    {
+        "id": "20221405176",
+        "studentName": "Amro Mohannad Ali (Alfaqir Alrabab'a)",
+        "section": "D4-2",
+        "lecturer": "Amani Alzaro",
+        "date": "23. Aug.",
+        "time": "15:00-17:00",
+        "lab": "D016"
+    },
+    {
+        "id": "20239402093",
+        "studentName": "Issa Rami Issa Alrabi",
+        "section": "D4-1",
+        "lecturer": "Ramze Al-Ozieb",
+        "date": "23. Aug.",
+        "time": "15:00-17:00",
+        "lab": "D016"
+    },
+    {
+        "id": "20231602004",
+        "studentName": "Jessica Khader Fuad Abualzollf",
+        "section": "D4-1",
+        "lecturer": "Ramze Al-Ozieb",
+        "date": "23. Aug.",
+        "time": "15:00-17:00",
+        "lab": "D016"
+    },
+    {
+        "id": "20231402082",
+        "studentName": "Julia Esam Mone'm Khader",
+        "section": "D4-2",
+        "lecturer": "Amani Alzaro",
+        "date": "23. Aug.",
+        "time": "15:00-17:00",
+        "lab": "D016"
+    },
+    {
+        "id": "20239501006",
+        "studentName": "Karam Ahmad Mustafa Ali",
+        "section": "D4-2",
+        "lecturer": "Amani Alzaro",
+        "date": "23. Aug.",
+        "time": "15:00-17:00",
+        "lab": "D016"
+    },
+    {
+        "id": "20232401004",
+        "studentName": "Lareen Mohamad Said  Khalil",
+        "section": "D4-2",
+        "lecturer": "Amani Alzaro",
+        "date": "23. Aug.",
+        "time": "15:00-17:00",
+        "lab": "D016"
+    },
+    {
+        "id": "20221402076",
+        "studentName": "Yana Atef Jeries Nasraween",
+        "section": "D4-1",
+        "lecturer": "Ramze Al-Ozieb",
+        "date": "23. Aug.",
+        "time": "15:00-17:00",
+        "lab": "D016"
+    },
+    {
+        "id": "20231601004",
+        "studentName": "Zain Sanad Salman Algosos",
+        "section": "D4-1",
+        "lecturer": "Ramze Al-Ozieb",
+        "date": "23. Aug.",
+        "time": "15:00-17:00",
+        "lab": "D016"
+    },
+    {
+        "id": "20229402016",
+        "studentName": "Zaid Feras Musallam Al-Taweil",
+        "section": "D4-2",
+        "lecturer": "Amani Alzaro",
+        "date": "23. Aug.",
+        "time": "15:00-17:00",
+        "lab": "D016"
+    },
+    {
+        "id": "20211402032",
+        "studentName": "Zaid Ibrahiem Sulieman Abuelwan",
+        "section": "D4-2",
+        "lecturer": "Amani Alzaro",
+        "date": "23. Aug.",
+        "time": "15:00-17:00",
+        "lab": "D016"
+    },
+    {
+        "id": "20229404031",
+        "studentName": "Mohammad Amjad Ma'moun Ma'abreh",
+        "section": "D4-1",
+        "lecturer": "Ramze Al-Ozieb",
+        "date": "23. Aug.",
+        "time": "15:00-17:00",
+        "lab": "D016"
+    },
+    {
+        "id": "20239505016",
+        "studentName": "Mohammad Nourai Hisham Mousa Alslman",
+        "section": "D4-1",
+        "lecturer": "Ramze Al-Ozieb",
+        "date": "23. Aug.",
+        "time": "15:00-17:00",
+        "lab": "D016"
+    },
+    {
+        "id": "20231402114",
+        "studentName": "Mohammad Ra'ad Mohammad Al-Smadi",
+        "section": "D4-2",
+        "lecturer": "Amani Alzaro",
+        "date": "23. Aug.",
+        "time": "15:00-17:00",
+        "lab": "D016"
+    },
+    {
+        "id": "20231501127",
+        "studentName": "Noor Ma'an Ali Obeidat",
+        "section": "D4-2",
+        "lecturer": "Amani Alzaro",
+        "date": "23. Aug.",
+        "time": "15:00-17:00",
+        "lab": "D016"
+    },
+    {
+        "id": "20239301077",
+        "studentName": "Noura Ghassan Ibrahim Hammad",
+        "section": "D4-2",
+        "lecturer": "Amani Alzaro",
+        "date": "23. Aug.",
+        "time": "15:00-17:00",
+        "lab": "D016"
+    },
+    {
+        "id": "20239602057",
+        "studentName": "Farah Mosaddaq Farhan Nadi",
+        "section": "D4-1",
+        "lecturer": "Ramze Al-Ozieb",
+        "date": "23. Aug.",
+        "time": "15:00-17:00",
+        "lab": "D016"
+    },
+    {
+        "id": "20221405075",
+        "studentName": "Fayiz Saad Mnawar Alawamleh",
+        "section": "D4-1",
+        "lecturer": "Ramze Al-Ozieb",
+        "date": "23. Aug.",
+        "time": "15:00-17:00",
+        "lab": "D016"
+    },
+    {
+        "id": "20209402069",
+        "studentName": "Hala Riad Mufleh Ajarmeh",
+        "section": "D4-1",
+        "lecturer": "Ramze Al-Ozieb",
+        "date": "23. Aug.",
+        "time": "15:00-17:00",
+        "lab": "D016"
+    },
+    {
+        "id": "20239405003",
+        "studentName": "Hashim Tariq Ahmad Batal",
+        "section": "D4-2",
+        "lecturer": "Amani Alzaro",
+        "date": "23. Aug.",
+        "time": "15:00-17:00",
+        "lab": "D016"
+    },
+    {
+        "id": "20231103115",
+        "studentName": "Issa Hussein Issa Al Awawdeh",
+        "section": "D4-2",
+        "lecturer": "Amani Alzaro",
+        "date": "23. Aug.",
+        "time": "15:00-17:00",
+        "lab": "D016"
+    },
+    {
+        "id": "20231901006",
+        "studentName": "Abdel Rahman Okbah Abdalkareem Almtareen",
+        "section": "D3 Nu-1",
+        "lecturer": "Omar Alduais",
+        "date": "24. Aug.",
+        "time": "14:00-16:00",
+        "lab": "L208"
+    },
+    {
+        "id": "20231901098",
+        "studentName": "Abdullah Omar Ali Alzrigat",
+        "section": "D3 Nu-1",
+        "lecturer": "Omar Alduais",
+        "date": "24. Aug.",
+        "time": "14:00-16:00",
+        "lab": "L208"
+    },
+    {
+        "id": "20231901039",
+        "studentName": "Anas  Malek  Yousef  Alqaryouti",
+        "section": "D3 Nu-1",
+        "lecturer": "Omar Alduais",
+        "date": "24. Aug.",
+        "time": "14:00-16:00",
+        "lab": "L208"
+    },
+    {
+        "id": "20231901101",
+        "studentName": "Esraa Tariq Ahmad Alshanour",
+        "section": "D3 Nu-1",
+        "lecturer": "Omar Alduais",
+        "date": "24. Aug.",
+        "time": "14:00-16:00",
+        "lab": "L208"
+    },
+    {
+        "id": "20239901088",
+        "studentName": "Malak Mohammad Barakat Alzyoud",
+        "section": "D3 Nu-1",
+        "lecturer": "Omar Alduais",
+        "date": "24. Aug.",
+        "time": "14:00-16:00",
+        "lab": "L208"
+    },
+    {
+        "id": "20231901109",
+        "studentName": "Mays Hassan Hamedallah Alkharabsheh",
+        "section": "D3 Nu-1",
+        "lecturer": "Omar Alduais",
+        "date": "24. Aug.",
+        "time": "14:00-16:00",
+        "lab": "L208"
+    },
+    {
+        "id": "20231901090",
+        "studentName": "Noor Riyad Rashed Almaiah",
+        "section": "D3 Nu-1",
+        "lecturer": "Omar Alduais",
+        "date": "24. Aug.",
+        "time": "14:00-16:00",
+        "lab": "L208"
+    },
+    {
+        "id": "20241901017",
+        "studentName": "Farah Samer Hilmi Drak",
+        "section": "D3 Nu-2",
+        "lecturer": "Maryam Al Qwidari",
+        "date": "24. Aug.",
+        "time": "14:00-16:00",
+        "lab": "L208"
+    },
+    {
+        "id": "20241901015",
+        "studentName": "Khaled Abdallah Khaled Alsmadi",
+        "section": "D3 Nu-2",
+        "lecturer": "Maryam Al Qwidari",
+        "date": "24. Aug.",
+        "time": "14:00-16:00",
+        "lab": "L208"
+    },
+    {
+        "id": "20241901005",
+        "studentName": "Mohamad Ismail Suleiman Shqairat",
+        "section": "D3 Nu-2",
+        "lecturer": "Maryam Al Qwidari",
+        "date": "24. Aug.",
+        "time": "14:00-16:00",
+        "lab": "L208"
+    },
+    {
+        "id": "20241901003",
+        "studentName": "Noor  George Hane Al Ajeilat",
+        "section": "D3 Nu-2",
+        "lecturer": "Maryam Al Qwidari",
+        "date": "24. Aug.",
+        "time": "14:00-16:00",
+        "lab": "L208"
+    },
+    {
+        "id": "20241901023",
+        "studentName": "Rana Ibrahim  Mousa Hamad",
+        "section": "D3 Nu-2",
+        "lecturer": "Maryam Al Qwidari",
+        "date": "24. Aug.",
+        "time": "14:00-16:00",
+        "lab": "L208"
+    },
+    {
+        "id": "20231901036",
+        "studentName": "Salah Aldeen Hamed Mohmmad Alshaban",
+        "section": "D3 Nu-2",
+        "lecturer": "Maryam Al Qwidari",
+        "date": "24. Aug.",
+        "time": "14:00-16:00",
+        "lab": "L208"
+    },
+    {
+        "id": "20241901002",
+        "studentName": "Sanad Moh'd Ghandi A.karim Maqableh",
+        "section": "D3 Nu-2",
+        "lecturer": "Maryam Al Qwidari",
+        "date": "24. Aug.",
+        "time": "14:00-16:00",
+        "lab": "L208"
+    },
+    {
+        "id": "20241901006",
+        "studentName": "Sohaib Ali Sudqi Alazzam",
+        "section": "D3 Nu-2",
+        "lecturer": "Maryam Al Qwidari",
+        "date": "24. Aug.",
+        "time": "14:00-16:00",
+        "lab": "L208"
+    },
+    {
+        "id": "20231901019",
+        "studentName": "Sami Ali Ayed Almasadeh",
+        "section": "D3 Nu-1",
+        "lecturer": "Omar Alduais",
+        "date": "24. Aug.",
+        "time": "14:00-16:00",
+        "lab": "L208"
+    },
+    {
+        "id": "20231901111",
+        "studentName": "Sondos Emad Jamal Al Omari",
+        "section": "D3 Nu-1",
+        "lecturer": "Omar Alduais",
+        "date": "24. Aug.",
+        "time": "14:00-16:00",
+        "lab": "L208"
+    },
+    {
+        "id": "20231901071",
+        "studentName": "Zaid  Ra'ed Suleiman Al-Shbielat",
+        "section": "D3 Nu-1",
+        "lecturer": "Omar Alduais",
+        "date": "24. Aug.",
+        "time": "14:00-16:00",
+        "lab": "L208"
+    },
+    {
+        "id": "20241901034",
+        "studentName": "Abdallah Marwan Ahmad Almharat",
+        "section": "D3 Nu-2",
+        "lecturer": "Maryam Al Qwidari",
+        "date": "24. Aug.",
+        "time": "14:00-16:00",
+        "lab": "L208"
+    },
+    {
+        "id": "20242901001",
+        "studentName": "Ahmad  H. A. Abumarie",
+        "section": "D3 Nu-2",
+        "lecturer": "Maryam Al Qwidari",
+        "date": "24. Aug.",
+        "time": "14:00-16:00",
+        "lab": "L208"
+    },
+    {
+        "id": "20241901009",
+        "studentName": "Ahmed Mohammad Salem Alshawabkeh",
+        "section": "D3 Nu-2",
+        "lecturer": "Maryam Al Qwidari",
+        "date": "24. Aug.",
+        "time": "14:00-16:00",
+        "lab": "L208"
+    },
+    {
+        "id": "20231901064",
+        "studentName": "Ayham Tariq Mahmoud Alhisseh",
+        "section": "D3 Nu-2",
+        "lecturer": "Maryam Al Qwidari",
+        "date": "24. Aug.",
+        "time": "14:00-16:00",
+        "lab": "L208"
+    },
+    {
+        "id": "20241901021",
+        "studentName": "Dana Laith  Mohammad Alnaser",
+        "section": "D3 Nu-2",
+        "lecturer": "Maryam Al Qwidari",
+        "date": "24. Aug.",
+        "time": "14:00-16:00",
+        "lab": "L208"
+    },
+    {
+        "id": "20241501158",
+        "studentName": "Mohammad Ahid Nayef Alqatarneh",
+        "section": "D1-1",
+        "lecturer": "Sarah Obeidat",
+        "date": "25. Aug.",
+        "time": "14:00-16:00",
+        "lab": "C126"
+    },
+    {
+        "id": "20231405101",
+        "studentName": "Mohammad Ayman Saqr Alkrimeen",
+        "section": "D1-1",
+        "lecturer": "Sarah Obeidat",
+        "date": "25. Aug.",
+        "time": "14:00-16:00",
+        "lab": "C126"
+    },
+    {
+        "id": "20241901046",
+        "studentName": "Mohammadnour Emad Abdulsalam Alsarayreh",
+        "section": "D1-1",
+        "lecturer": "Sarah Obeidat",
+        "date": "25. Aug.",
+        "time": "14:00-16:00",
+        "lab": "C126"
+    },
+    {
+        "id": "20242406040",
+        "studentName": "Mohammed S. S. Abuafash",
+        "section": "D1-1",
+        "lecturer": "Sarah Obeidat",
+        "date": "25. Aug.",
+        "time": "14:00-16:00",
+        "lab": "C126"
+    },
+    {
+        "id": "20241901018",
+        "studentName": "Mohannad Qais Mahmoud Almasa'afeh",
+        "section": "D1-1",
+        "lecturer": "Sarah Obeidat",
+        "date": "25. Aug.",
+        "time": "14:00-16:00",
+        "lab": "C126"
+    },
+    {
+        "id": "20241505008",
+        "studentName": "Rayan N. S. Abuelayyan",
+        "section": "D1-1",
+        "lecturer": "Sarah Obeidat",
+        "date": "25. Aug.",
+        "time": "14:00-16:00",
+        "lab": "C126"
+    },
+    {
+        "id": "20249302074",
+        "studentName": "Saif Eddien Mohnnad A. Al Haleek",
+        "section": "D1-1",
+        "lecturer": "Sarah Obeidat",
+        "date": "25. Aug.",
+        "time": "14:00-16:00",
+        "lab": "C126"
+    },
+    {
+        "id": "20241901020",
+        "studentName": "Shahed Akef Fayez Alajarmeh",
+        "section": "D1-1",
+        "lecturer": "Sarah Obeidat",
+        "date": "25. Aug.",
+        "time": "14:00-16:00",
+        "lab": "C126"
+    },
+    {
+        "id": "20249405119",
+        "studentName": "Tamer Nazmi Ali Abuabed",
+        "section": "D1-1",
+        "lecturer": "Sarah Obeidat",
+        "date": "25. Aug.",
+        "time": "14:00-16:00",
+        "lab": "C126"
+    },
+    {
+        "id": "20249405112",
+        "studentName": "Waleed Tareq Waleed Elamaireh",
+        "section": "D1-1",
+        "lecturer": "Sarah Obeidat",
+        "date": "25. Aug.",
+        "time": "14:00-16:00",
+        "lab": "C126"
+    },
+    {
+        "id": "20231901120",
+        "studentName": "Abdelmajid Eyad Abdelmajid Alqaisi",
+        "section": "D1-1",
+        "lecturer": "Sarah Obeidat",
+        "date": "25. Aug.",
+        "time": "14:00-16:00",
+        "lab": "C126"
+    },
+    {
+        "id": "20241501162",
+        "studentName": "Aktham Khaled Mohammad Zureigat",
+        "section": "D1-1",
+        "lecturer": "Sarah Obeidat",
+        "date": "25. Aug.",
+        "time": "14:00-16:00",
+        "lab": "C126"
+    },
+    {
+        "id": "20241702031",
+        "studentName": "Basmle Adel Mohammad Alshawabkeh",
+        "section": "D1-1",
+        "lecturer": "Sarah Obeidat",
+        "date": "25. Aug.",
+        "time": "14:00-16:00",
+        "lab": "C126"
+    },
+    {
+        "id": "20231701054",
+        "studentName": "Durgham Zaher Khaled Al Hadeed",
+        "section": "D1-1",
+        "lecturer": "Sarah Obeidat",
+        "date": "25. Aug.",
+        "time": "14:00-16:00",
+        "lab": "C126"
+    },
+    {
+        "id": "20231602058",
+        "studentName": "Leen Fayez Saleh Al-Sakarnah",
+        "section": "D1-1",
+        "lecturer": "Sarah Obeidat",
+        "date": "25. Aug.",
+        "time": "14:00-16:00",
+        "lab": "C126"
+    },
+    {
+        "id": "20229501155",
+        "studentName": "Marshan Walid Jamal Kataw",
+        "section": "D3-1",
+        "lecturer": "Tareq Refaie",
+        "date": "26. Aug.",
+        "time": "9:00-11:00",
+        "lab": "C106"
+    },
+    {
+        "id": "20221405087",
+        "studentName": "Leen Awwad Ahmad Alawaideh",
+        "section": "D3-2",
+        "lecturer": "Yassine Tawart",
+        "date": "26. Aug.",
+        "time": "9:00-11:00",
+        "lab": "C106"
+    },
+    {
+        "id": "20231103144",
+        "studentName": "Loai Husam Ali Al-Amayreh",
+        "section": "D3-2",
+        "lecturer": "Yassine Tawart",
+        "date": "26. Aug.",
+        "time": "9:00-11:00",
+        "lab": "C106"
+    },
+    {
+        "id": "20239602056",
+        "studentName": "Lolowah Ibrahim M Albalawi",
+        "section": "D3-3",
+        "lecturer": "Osman Khalil",
+        "date": "26. Aug.",
+        "time": "9:00-11:00",
+        "lab": "C106"
+    },
+    {
+        "id": "20231602038",
+        "studentName": "Marah Ahmad Mohammad Alebous",
+        "section": "D3-3",
+        "lecturer": "Osman Khalil",
+        "date": "26. Aug.",
+        "time": "9:00-11:00",
+        "lab": "C106"
+    },
+    {
+        "id": "20221105033",
+        "studentName": "El-Moutaz Bi Allah Ahmad T. Al-Jammal",
+        "section": "D3-4",
+        "lecturer": "Salma Ahmed",
+        "date": "26. Aug.",
+        "time": "9:00-11:00",
+        "lab": "C106"
+    },
+    {
+        "id": "20219301036",
+        "studentName": "Marwah Farid Mahmoud Wildali",
+        "section": "D3-1",
+        "lecturer": "Tareq Refaie",
+        "date": "26. Aug.",
+        "time": "9:00-11:00",
+        "lab": "C106"
+    },
+    {
+        "id": "20239103002",
+        "studentName": "Mohammad Samer Zaki Sa'adeh",
+        "section": "D3-1",
+        "lecturer": "Tareq Refaie",
+        "date": "26. Aug.",
+        "time": "9:00-11:00",
+        "lab": "C106"
+    },
+    {
+        "id": "20239401029",
+        "studentName": "Mohammad Khaldon Ibrahim Amro",
+        "section": "D3-2",
+        "lecturer": "Yassine Tawart",
+        "date": "26. Aug.",
+        "time": "9:00-11:00",
+        "lab": "C106"
+    },
+    {
+        "id": "20239501147",
+        "studentName": "Mohammad Abdullah Mudhi Al-Issa",
+        "section": "D3-3",
+        "lecturer": "Osman Khalil",
+        "date": "26. Aug.",
+        "time": "9:00-11:00",
+        "lab": "C106"
+    },
+    {
+        "id": "20231501092",
+        "studentName": "Mohammad Jamal Yaseen Hassan",
+        "section": "D3-3",
+        "lecturer": "Osman Khalil",
+        "date": "26. Aug.",
+        "time": "9:00-11:00",
+        "lab": "C106"
+    },
+    {
+        "id": "20239105032",
+        "studentName": "Ammar Rami Ahmad Alamrat",
+        "section": "D3-4",
+        "lecturer": "Salma Ahmed",
+        "date": "26. Aug.",
+        "time": "9:00-11:00",
+        "lab": "C106"
+    },
+    {
+        "id": "20231405080",
+        "studentName": "Khaled Hasan Abdel Hamid Alraggad",
+        "section": "D3-1",
+        "lecturer": "Tareq Refaie",
+        "date": "26. Aug.",
+        "time": "9:00-11:00",
+        "lab": "C106"
+    },
+    {
+        "id": "20201105075",
+        "studentName": "Khaled Hussam Abdlhalim Al Ibrahim",
+        "section": "D3-1",
+        "lecturer": "Tareq Refaie",
+        "date": "26. Aug.",
+        "time": "9:00-11:00",
+        "lab": "C106"
+    },
+    {
+        "id": "20231702014",
+        "studentName": "Jana Mahmoud Ibrahim Alomari",
+        "section": "D3-2",
+        "lecturer": "Yassine Tawart",
+        "date": "26. Aug.",
+        "time": "9:00-11:00",
+        "lab": "C106"
+    },
+    {
+        "id": "20231701027",
+        "studentName": "Joud Ibrahim Farhat Al-Said",
+        "section": "D3-3",
+        "lecturer": "Osman Khalil",
+        "date": "26. Aug.",
+        "time": "9:00-11:00",
+        "lab": "C106"
+    },
+    {
+        "id": "20231103166",
+        "studentName": "Moh'd Ahmad Ali Al-Jundi",
+        "section": "D3-3",
+        "lecturer": "Osman Khalil",
+        "date": "26. Aug.",
+        "time": "9:00-11:00",
+        "lab": "C126"
+    },
+    {
+        "id": "20222404048",
+        "studentName": "Obay Salah Abdallah Esgaer",
+        "section": "D3-4",
+        "lecturer": "Salma Ahmed",
+        "date": "26. Aug.",
+        "time": "9:00-11:00",
+        "lab": "C126"
+    },
+    {
+        "id": "20249602045",
+        "studentName": "Omar Saad Abdallah Abuolaim",
+        "section": "D3-4",
+        "lecturer": "Salma Ahmed",
+        "date": "26. Aug.",
+        "time": "9:00-11:00",
+        "lab": "C126"
+    },
+    {
+        "id": "20231404051",
+        "studentName": "Qais Khaled Jamal Obeid",
+        "section": "D3-3",
+        "lecturer": "Osman Khalil",
+        "date": "26. Aug.",
+        "time": "9:00-11:00",
+        "lab": "C126"
+    },
+    {
+        "id": "20231505025",
+        "studentName": "Rama Jihad Ahmad Hakij",
+        "section": "D3-3",
+        "lecturer": "Osman Khalil",
+        "date": "26. Aug.",
+        "time": "9:00-11:00",
+        "lab": "C126"
+    },
+    {
+        "id": "20229405195",
+        "studentName": "Qais  Ahmad Jamil Es Salim",
+        "section": "D3-4",
+        "lecturer": "Salma Ahmed",
+        "date": "26. Aug.",
+        "time": "9:00-11:00",
+        "lab": "C126"
+    },
+    {
+        "id": "20241402118",
+        "studentName": "Ragad Ahmad Abdelhadi Alfauri",
+        "section": "D3-4",
+        "lecturer": "Salma Ahmed",
+        "date": "26. Aug.",
+        "time": "9:00-11:00",
+        "lab": "C126"
+    },
+    {
+        "id": "20239402119",
+        "studentName": "Waseem Firas Ahed Al Rajabi",
+        "section": "D3-2",
+        "lecturer": "Yassine Tawart",
+        "date": "26. Aug.",
+        "time": "9:00-11:00",
+        "lab": "C126"
+    },
+    {
+        "id": "20211402041",
+        "studentName": "Sohiab Naser Ali Althawabeyeh",
+        "section": "D3-3",
+        "lecturer": "Osman Khalil",
+        "date": "26. Aug.",
+        "time": "9:00-11:00",
+        "lab": "C126"
+    },
+    {
+        "id": "20231501209",
+        "studentName": "Thakla Tariq Sami Alfayez",
+        "section": "D3-3",
+        "lecturer": "Osman Khalil",
+        "date": "26. Aug.",
+        "time": "9:00-11:00",
+        "lab": "C126"
+    },
+    {
+        "id": "20241406035",
+        "studentName": "Yousef Mohammad Fouad Hammoudeh",
+        "section": "D3-3",
+        "lecturer": "Osman Khalil",
+        "date": "26. Aug.",
+        "time": "9:00-11:00",
+        "lab": "C126"
+    },
+    {
+        "id": "20231102021",
+        "studentName": "Zaid Fatehi Mohammad Abufares",
+        "section": "D3-2",
+        "lecturer": "Yassine Tawart",
+        "date": "26. Aug.",
+        "time": "9:00-11:00",
+        "lab": "C126"
+    },
+    {
+        "id": "20241401015",
+        "studentName": "Zain Al-Abdeen Jamal Ghaleb Alsukkar",
+        "section": "D3-2",
+        "lecturer": "Yassine Tawart",
+        "date": "26. Aug.",
+        "time": "9:00-11:00",
+        "lab": "C126"
+    },
+    {
+        "id": "20239103045",
+        "studentName": "Zeena Saleh Kamel Al Omari",
+        "section": "D3-2",
+        "lecturer": "Yassine Tawart",
+        "date": "26. Aug.",
+        "time": "9:00-11:00",
+        "lab": "C126"
+    },
+    {
+        "id": "20241402112",
+        "studentName": "Yousef Saleh Mohammad Khashan",
+        "section": "D3-3",
+        "lecturer": "Osman Khalil",
+        "date": "26. Aug.",
+        "time": "9:00-11:00",
+        "lab": "C126"
+    },
+    {
+        "id": "20239602017",
+        "studentName": "Zeina Ahmad Mohd Ghazi Abusoufeh",
+        "section": "D3-4",
+        "lecturer": "Salma Ahmed",
+        "date": "26. Aug.",
+        "time": "9:00-11:00",
+        "lab": "C126"
+    },
+    {
+        "id": "20231102062",
+        "studentName": "Mahmoud Zafer Yacoub Tabakhi",
+        "section": "D3-4",
+        "lecturer": "Salma Ahmed",
+        "date": "26. Aug.",
+        "time": "9:00-11:00",
+        "lab": "C131"
+    },
+    {
+        "id": "20249103195",
+        "studentName": "Mohammad Ra'ed Sa'ad Almaghariz",
+        "section": "D3-4",
+        "lecturer": "Salma Ahmed",
+        "date": "26. Aug.",
+        "time": "9:00-11:00",
+        "lab": "C131"
+    },
+    {
+        "id": "20229105034",
+        "studentName": "Mohammad Talal Abdul Kareem Badawi",
+        "section": "D3-2",
+        "lecturer": "Yassine Tawart",
+        "date": "26. Aug.",
+        "time": "9:00-11:00",
+        "lab": "C131"
+    },
+    {
+        "id": "20221501183",
+        "studentName": "Mohammad Ziad Obedallah El Buriqi",
+        "section": "D3-2",
+        "lecturer": "Yassine Tawart",
+        "date": "26. Aug.",
+        "time": "9:00-11:00",
+        "lab": "C131"
+    },
+    {
+        "id": "20231401017",
+        "studentName": "Nathier Basheer Sameer Tahboub",
+        "section": "D3-2",
+        "lecturer": "Yassine Tawart",
+        "date": "26. Aug.",
+        "time": "9:00-11:00",
+        "lab": "C131"
+    },
+    {
+        "id": "20232501219",
+        "studentName": "Saif Aldeen K. S. Abdallah",
+        "section": "D3-1",
+        "lecturer": "Tareq Refaie",
+        "date": "26. Aug.",
+        "time": "9:00-11:00",
+        "lab": "C131"
+    },
+    {
+        "id": "20241505016",
+        "studentName": "Osamah Fozat Eid Alkhaza'leh",
+        "section": "D3-2",
+        "lecturer": "Yassine Tawart",
+        "date": "26. Aug.",
+        "time": "9:00-11:00",
+        "lab": "C131"
+    },
+    {
+        "id": "20231501053",
+        "studentName": "Sultan Ghassan Saleh Abujnaib Alfayez",
+        "section": "D3-2",
+        "lecturer": "Yassine Tawart",
+        "date": "26. Aug.",
+        "time": "9:00-11:00",
+        "lab": "C131"
+    },
+    {
+        "id": "20231103114",
+        "studentName": "Zaid Suleiman Khalaf Aldabaibeh",
+        "section": "D3-1",
+        "lecturer": "Tareq Refaie",
+        "date": "26. Aug.",
+        "time": "9:00-11:00",
+        "lab": "C131"
+    },
+    {
+        "id": "20239402004",
+        "studentName": "Jamil Ahmed Jamil Hasan",
+        "section": "D3-4",
+        "lecturer": "Salma Ahmed",
+        "date": "26. Aug.",
+        "time": "9:00-11:00",
+        "lab": "C131"
+    },
+    {
+        "id": "20239103189",
+        "studentName": "Jude Ahmad Moh'd Obeidat",
+        "section": "D3-4",
+        "lecturer": "Salma Ahmed",
+        "date": "26. Aug.",
+        "time": "9:00-11:00",
+        "lab": "C131"
+    },
+    {
+        "id": "20239203060",
+        "studentName": "(Majddien) Hafez Ghaleb Mahmoud",
+        "section": "D3-1",
+        "lecturer": "Tareq Refaie",
+        "date": "26. Aug.",
+        "time": "9:00-11:00",
+        "lab": "C402"
+    },
+    {
+        "id": "20231501193",
+        "studentName": "Abdallah  Bader Ibrahim Albtoosh",
+        "section": "D3-1",
+        "lecturer": "Tareq Refaie",
+        "date": "26. Aug.",
+        "time": "9:00-11:00",
+        "lab": "C402"
+    },
+    {
+        "id": "20239103017",
+        "studentName": "Abdallah Issam Jalal Elamaireh",
+        "section": "D3-1",
+        "lecturer": "Tareq Refaie",
+        "date": "26. Aug.",
+        "time": "9:00-11:00",
+        "lab": "C402"
+    },
+    {
+        "id": "20231302063",
+        "studentName": "Abdallah Soud Abed Alhafith Farraj",
+        "section": "D3-1",
+        "lecturer": "Tareq Refaie",
+        "date": "26. Aug.",
+        "time": "9:00-11:00",
+        "lab": "C402"
+    },
+    {
+        "id": "20231103105",
+        "studentName": "Abdel Rahman Maher Naeem Ba'arah",
+        "section": "D3-1",
+        "lecturer": "Tareq Refaie",
+        "date": "26. Aug.",
+        "time": "9:00-11:00",
+        "lab": "C402"
+    },
+    {
+        "id": "20221701045",
+        "studentName": "Abdallah Abed Alfattah Saleem Abubaker",
+        "section": "D3-2",
+        "lecturer": "Yassine Tawart",
+        "date": "26. Aug.",
+        "time": "9:00-11:00",
+        "lab": "C402"
+    },
+    {
+        "id": "20219601050",
+        "studentName": "Abdel Rahman Mohammad  Talab Atallah",
+        "section": "D3-1",
+        "lecturer": "Tareq Refaie",
+        "date": "26. Aug.",
+        "time": "9:00-11:00",
+        "lab": "C402"
+    },
+    {
+        "id": "20239203040",
+        "studentName": "Ahmad Rami Mahmoud Habash",
+        "section": "D3-1",
+        "lecturer": "Tareq Refaie",
+        "date": "26. Aug.",
+        "time": "9:00-11:00",
+        "lab": "C402"
+    },
+    {
+        "id": "20241501121",
+        "studentName": "Abdul Rahman Belal Hashem Aldabet",
+        "section": "D3-3",
+        "lecturer": "Osman Khalil",
+        "date": "26. Aug.",
+        "time": "9:00-11:00",
+        "lab": "C402"
+    },
+    {
+        "id": "20231402071",
+        "studentName": "Abdullah Aiman Yousef Alnajar",
+        "section": "D3-3",
+        "lecturer": "Osman Khalil",
+        "date": "26. Aug.",
+        "time": "9:00-11:00",
+        "lab": "C402"
+    },
+    {
+        "id": "20241103153",
+        "studentName": "Abdel Rahman Mohammad Mustafa Musalam",
+        "section": "D3-4",
+        "lecturer": "Salma Ahmed",
+        "date": "26. Aug.",
+        "time": "9:00-11:00",
+        "lab": "C402"
+    },
+    {
+        "id": "20221405146",
+        "studentName": "Ahmed Said Ahmed Qahwaji",
+        "section": "D3-4",
+        "lecturer": "Salma Ahmed",
+        "date": "26. Aug.",
+        "time": "9:00-11:00",
+        "lab": "C402"
+    },
+    {
+        "id": "20229103023",
+        "studentName": "Ali Jamil Ali Mujahed",
+        "section": "D3-2",
+        "lecturer": "Yassine Tawart",
+        "date": "26. Aug.",
+        "time": "9:00-11:00",
+        "lab": "C402"
+    },
+    {
+        "id": "20231402116",
+        "studentName": "Aryam Knean Ata Alblowi",
+        "section": "D3-2",
+        "lecturer": "Yassine Tawart",
+        "date": "26. Aug.",
+        "time": "9:00-11:00",
+        "lab": "C402"
+    },
+    {
+        "id": "20229405065",
+        "studentName": "Aseel Mohammad Mustafa Aladaileh",
+        "section": "D3-2",
+        "lecturer": "Yassine Tawart",
+        "date": "26. Aug.",
+        "time": "9:00-11:00",
+        "lab": "C402"
+    },
+    {
+        "id": "20231602062",
+        "studentName": "Alisar Mohammed Adel Shapsough",
+        "section": "D3-3",
+        "lecturer": "Osman Khalil",
+        "date": "26. Aug.",
+        "time": "9:00-11:00",
+        "lab": "C402"
+    },
+    {
+        "id": "20231206003",
+        "studentName": "Ala Badei Tawfiq Shahrouri",
+        "section": "D3-4",
+        "lecturer": "Salma Ahmed",
+        "date": "26. Aug.",
+        "time": "9:00-11:00",
+        "lab": "C402"
+    },
+    {
+        "id": "20221203053",
+        "studentName": "Fares Omar Abdel Rahman Albourini",
+        "section": "D3-1",
+        "lecturer": "Tareq Refaie",
+        "date": "26. Aug.",
+        "time": "9:00-11:00",
+        "lab": "C403"
+    },
+    {
+        "id": "20231502131",
+        "studentName": "Hamzeh Jamil Ahmad Mustafa",
+        "section": "D3-1",
+        "lecturer": "Tareq Refaie",
+        "date": "26. Aug.",
+        "time": "9:00-11:00",
+        "lab": "C403"
+    },
+    {
+        "id": "20231702019",
+        "studentName": "Farah Salameh Abdullah Khaled",
+        "section": "D3-2",
+        "lecturer": "Yassine Tawart",
+        "date": "26. Aug.",
+        "time": "9:00-11:00",
+        "lab": "C403"
+    },
+    {
+        "id": "20249301036",
+        "studentName": "Ghena  Mohammad Ghassan M.th Al-Monla",
+        "section": "D3-3",
+        "lecturer": "Osman Khalil",
+        "date": "26. Aug.",
+        "time": "9:00-11:00",
+        "lab": "C403"
+    },
+    {
+        "id": "20239103089",
+        "studentName": "Hamad \"Mohmmad Walid\" Saleem Erekat",
+        "section": "D3-3",
+        "lecturer": "Osman Khalil",
+        "date": "26. Aug.",
+        "time": "9:00-11:00",
+        "lab": "C403"
+    },
+    {
+        "id": "20229405051",
+        "studentName": "Hamzah Ahmad Rebhi Al-Husseini",
+        "section": "D3-3",
+        "lecturer": "Osman Khalil",
+        "date": "26. Aug.",
+        "time": "9:00-11:00",
+        "lab": "C403"
+    },
+    {
+        "id": "20239402064",
+        "studentName": "Hashem Mazen Turki Elqadi",
+        "section": "D3-1",
+        "lecturer": "Tareq Refaie",
+        "date": "26. Aug.",
+        "time": "9:00-11:00",
+        "lab": "C403"
+    },
+    {
+        "id": "20241501036",
+        "studentName": "Husein Ahmad Hussein Alkharabsheh",
+        "section": "D3-3",
+        "lecturer": "Osman Khalil",
+        "date": "26. Aug.",
+        "time": "9:00-11:00",
+        "lab": "C403"
+    },
+    {
+        "id": "20231505023",
+        "studentName": "Imam Ra'ed Mohammad Alkhateeb",
+        "section": "D3-3",
+        "lecturer": "Osman Khalil",
+        "date": "26. Aug.",
+        "time": "9:00-11:00",
+        "lab": "C403"
+    },
+    {
+        "id": "20241404064",
+        "studentName": "Hashem Khaldoun Mohammad Aldweikat",
+        "section": "D3-4",
+        "lecturer": "Salma Ahmed",
+        "date": "26. Aug.",
+        "time": "9:00-11:00",
+        "lab": "C403"
+    },
+    {
+        "id": "20221404034",
+        "studentName": "Hashim Khaled Khalaf Alhadid",
+        "section": "D3-4",
+        "lecturer": "Salma Ahmed",
+        "date": "26. Aug.",
+        "time": "9:00-11:00",
+        "lab": "C403"
+    },
+    {
+        "id": "20221102070",
+        "studentName": "Izzeldeen Hani Adnan Almathloom",
+        "section": "D3-4",
+        "lecturer": "Salma Ahmed",
+        "date": "26. Aug.",
+        "time": "9:00-11:00",
+        "lab": "C403"
+    },
+    {
+        "id": "20239103167",
+        "studentName": "Bushra Mazen Abdelrahim Farah",
+        "section": "D3-1",
+        "lecturer": "Tareq Refaie",
+        "date": "26. Aug.",
+        "time": "9:00-11:00",
+        "lab": "C403"
+    },
+    {
+        "id": "20229402002",
+        "studentName": "Dana Ahmad Abdel Rahman  Abuelsamen",
+        "section": "D3-1",
+        "lecturer": "Tareq Refaie",
+        "date": "26. Aug.",
+        "time": "9:00-11:00",
+        "lab": "C403"
+    },
+    {
+        "id": "20232103127",
+        "studentName": "Ebrahim Ahmed Abdulwahab Al-Shehari",
+        "section": "D3-1",
+        "lecturer": "Tareq Refaie",
+        "date": "26. Aug.",
+        "time": "9:00-11:00",
+        "lab": "C403"
+    },
+    {
+        "id": "20231701010",
+        "studentName": "Awn Salem Mustafa Alnsour",
+        "section": "D3-2",
+        "lecturer": "Yassine Tawart",
+        "date": "26. Aug.",
+        "time": "9:00-11:00",
+        "lab": "C403"
+    },
+    {
+        "id": "20231402011",
+        "studentName": "Dalin Haitham Ahmad Alshaboul",
+        "section": "D3-2",
+        "lecturer": "Yassine Tawart",
+        "date": "26. Aug.",
+        "time": "9:00-11:00",
+        "lab": "C403"
+    },
+    {
+        "id": "20231901112",
+        "studentName": "Abd-Alrahman Wael Mohammad Ammar",
+        "section": "D4 NU-1",
+        "lecturer": "Bushra Tarawneh",
+        "date": "27. Aug.",
+        "time": "9:00-11:00",
+        "lab": "B105"
+    },
+    {
+        "id": "20231901017",
+        "studentName": "Ahmad Atif Ahmad Barham",
+        "section": "D4 NU-1",
+        "lecturer": "Bushra Tarawneh",
+        "date": "27. Aug.",
+        "time": "9:00-11:00",
+        "lab": "B105"
+    },
+    {
+        "id": "20231901072",
+        "studentName": "Lujain Ibrahim Muflih Albawareid",
+        "section": "D4 NU-1",
+        "lecturer": "Bushra Tarawneh",
+        "date": "27. Aug.",
+        "time": "9:00-11:00",
+        "lab": "B105"
+    },
+    {
+        "id": "20231901096",
+        "studentName": "Mohammad Tareq Suleiman Heyasat",
+        "section": "D4 NU-1",
+        "lecturer": "Bushra Tarawneh",
+        "date": "27. Aug.",
+        "time": "9:00-11:00",
+        "lab": "B105"
+    },
+    {
+        "id": "20231901135",
+        "studentName": "Omar Ahmad Haza' Glilat",
+        "section": "D4 NU-1",
+        "lecturer": "Bushra Tarawneh",
+        "date": "27. Aug.",
+        "time": "9:00-11:00",
+        "lab": "B105"
+    },
+    {
+        "id": "20231901051",
+        "studentName": "Osama Adnan Y. Ben Tarife",
+        "section": "D4 NU-1",
+        "lecturer": "Bushra Tarawneh",
+        "date": "27. Aug.",
+        "time": "9:00-11:00",
+        "lab": "B105"
+    },
+    {
+        "id": "20231901116",
+        "studentName": "Qusai Atef Abdel Karim Albtoosh",
+        "section": "D4 NU-1",
+        "lecturer": "Bushra Tarawneh",
+        "date": "27. Aug.",
+        "time": "9:00-11:00",
+        "lab": "B105"
+    },
+    {
+        "id": "20231901013",
+        "studentName": "Rama Nayel Ali Salem",
+        "section": "D4 NU-1",
+        "lecturer": "Bushra Tarawneh",
+        "date": "27. Aug.",
+        "time": "9:00-11:00",
+        "lab": "B105"
+    },
+    {
+        "id": "20231901084",
+        "studentName": "Raya Bader Musallam Khazaaleh",
+        "section": "D4 NU-1",
+        "lecturer": "Bushra Tarawneh",
+        "date": "27. Aug.",
+        "time": "9:00-11:00",
+        "lab": "B105"
+    },
+    {
+        "id": "20231901079",
+        "studentName": "Sa'ed Talal Fahid Alsharafat",
+        "section": "D4 NU-1",
+        "lecturer": "Bushra Tarawneh",
+        "date": "27. Aug.",
+        "time": "9:00-11:00",
+        "lab": "B105"
+    },
+    {
+        "id": "20241901045",
+        "studentName": "Yamen Yaser Hasan Omar",
+        "section": "D4 NU-1",
+        "lecturer": "Bushra Tarawneh",
+        "date": "27. Aug.",
+        "time": "9:00-11:00",
+        "lab": "B105"
+    },
+    {
+        "id": "20231901086",
+        "studentName": "Yousef Mohammad Hasan  Bawa'neh",
+        "section": "D4 NU-1",
+        "lecturer": "Bushra Tarawneh",
+        "date": "27. Aug.",
+        "time": "9:00-11:00",
+        "lab": "B105"
+    },
+    {
+        "id": "20231901087",
+        "studentName": "Heba Mousa Abdalkareem Alzubi",
+        "section": "D5 NU-1",
+        "lecturer": "Ehtisabliallah Abdalmotal",
+        "date": "28. Aug.",
+        "time": "11:30-13:30",
+        "lab": "C126"
+    },
+    {
+        "id": "20231901070",
+        "studentName": "Mohammad Ahmad Abdel Rahman Alshqeirat",
+        "section": "D5 NU-1",
+        "lecturer": "Ehtisabliallah Abdalmotal",
+        "date": "28. Aug.",
+        "time": "11:30-13:30",
+        "lab": "C126"
+    },
+    {
+        "id": "20231901094",
+        "studentName": "Mohammad Saleem Hamad Aziz",
+        "section": "D5 NU-1",
+        "lecturer": "Ehtisabliallah Abdalmotal",
+        "date": "28. Aug.",
+        "time": "11:30-13:30",
+        "lab": "C126"
+    },
+    {
+        "id": "20231901097",
+        "studentName": "Rand Omar Ali Quran",
+        "section": "D5 NU-1",
+        "lecturer": "Ehtisabliallah Abdalmotal",
+        "date": "28. Aug.",
+        "time": "11:30-13:30",
+        "lab": "C126"
+    },
+    {
+        "id": "20231901050",
+        "studentName": "Suhib Majed Subhi Yousef",
+        "section": "D5 NU-1",
+        "lecturer": "Ehtisabliallah Abdalmotal",
+        "date": "28. Aug.",
+        "time": "11:30-13:30",
+        "lab": "C126"
+    },
+    {
+        "id": "20231901100",
+        "studentName": "Tamara Eyad Hamed Altarawneh",
+        "section": "D5 NU-1",
+        "lecturer": "Ehtisabliallah Abdalmotal",
+        "date": "28. Aug.",
+        "time": "11:30-13:30",
+        "lab": "C126"
+    },
+    {
+        "id": "20231901104",
+        "studentName": "Abedelaziz Husam Abedelaziz Arabiat",
+        "section": "D5 NU-1",
+        "lecturer": "Ehtisabliallah Abdalmotal",
+        "date": "28. Aug.",
+        "time": "11:30-13:30",
+        "lab": "C126"
+    },
+    {
+        "id": "20231901113",
+        "studentName": "Adrian Safa Latif Alkhori",
+        "section": "D5 NU-1",
+        "lecturer": "Ehtisabliallah Abdalmotal",
+        "date": "28. Aug.",
+        "time": "11:30-13:30",
+        "lab": "C126"
+    },
+    {
+        "id": "20231901028",
+        "studentName": "Bahaa Amjed Salim Alhatamleh",
+        "section": "D5 NU-1",
+        "lecturer": "Ehtisabliallah Abdalmotal",
+        "date": "28. Aug.",
+        "time": "11:30-13:30",
+        "lab": "C126"
+    },
+    {
+        "id": "20231901046",
+        "studentName": "Baha'adeen Issa Khalaf Alrawahneh",
+        "section": "D5 NU-1",
+        "lecturer": "Ehtisabliallah Abdalmotal",
+        "date": "28. Aug.",
+        "time": "11:30-13:30",
+        "lab": "C126"
+    },
+    {
+        "id": "20231901081",
+        "studentName": "Halla Ahmed Yahya Akrimeen",
+        "section": "D5 NU-1",
+        "lecturer": "Ehtisabliallah Abdalmotal",
+        "date": "28. Aug.",
+        "time": "11:30-13:30",
+        "lab": "C126"
+    },
+    {
+        "id": "20231702008",
+        "studentName": "Mohammad Fahid Abed Alhaleem Alawamleh",
+        "section": "D2-2",
+        "lecturer": "Abdo Nasr",
+        "date": "27. Aug.",
+        "time": "9:00-11:00",
+        "lab": "H201"
+    },
+    {
+        "id": "20221103139",
+        "studentName": "Abdallah Ra'ad Salameh Abualganam",
+        "section": "D2-2",
+        "lecturer": "Abdo Nasr",
+        "date": "27. Aug.",
+        "time": "9:00-11:00",
+        "lab": "H201"
+    },
+    {
+        "id": "20239103066",
+        "studentName": "Abdellatif Sufian Abdellatif Shuli",
+        "section": "D2-2",
+        "lecturer": "Abdo Nasr",
+        "date": "27. Aug.",
+        "time": "9:00-11:00",
+        "lab": "H201"
+    },
+    {
+        "id": "20241103023",
+        "studentName": "Abedalkader Hasan Saleh Mubaydin",
+        "section": "D2-2",
+        "lecturer": "Abdo Nasr",
+        "date": "27. Aug.",
+        "time": "9:00-11:00",
+        "lab": "H201"
+    },
+    {
+        "id": "20241103255",
+        "studentName": "Amer Khalid Ahmad Al Sowi",
+        "section": "D2-2",
+        "lecturer": "Abdo Nasr",
+        "date": "27. Aug.",
+        "time": "9:00-11:00",
+        "lab": "H201"
+    },
+    {
+        "id": "20241701045",
+        "studentName": "Aseel  Zuhier  Khaled  Almasri",
+        "section": "D2-2",
+        "lecturer": "Abdo Nasr",
+        "date": "27. Aug.",
+        "time": "9:00-11:00",
+        "lab": "H201"
+    },
+    {
+        "id": "20231402057",
+        "studentName": "Aseel Mashoor Tuhimar Fshaikat",
+        "section": "D2-2",
+        "lecturer": "Abdo Nasr",
+        "date": "27. Aug.",
+        "time": "9:00-11:00",
+        "lab": "H201"
+    },
+    {
+        "id": "20231501186",
+        "studentName": "Ayham Mohammad Ibrahim Dodin",
+        "section": "D2-2",
+        "lecturer": "Abdo Nasr",
+        "date": "27. Aug.",
+        "time": "9:00-11:00",
+        "lab": "H201"
+    },
+    {
+        "id": "20221405157",
+        "studentName": "Deya' Aldeen Hani Rezq Allah Alamoush",
+        "section": "D2-2",
+        "lecturer": "Abdo Nasr",
+        "date": "27. Aug.",
+        "time": "9:00-11:00",
+        "lab": "H201"
+    },
+    {
+        "id": "20249601032",
+        "studentName": "Diala Nidal Abdel-Jawad Abu-Snineh",
+        "section": "D2-2",
+        "lecturer": "Abdo Nasr",
+        "date": "27. Aug.",
+        "time": "9:00-11:00",
+        "lab": "H201"
+    },
+    {
+        "id": "20239501009",
+        "studentName": "Emran Moh'd Saleem Albaba",
+        "section": "D2-2",
+        "lecturer": "Abdo Nasr",
+        "date": "27. Aug.",
+        "time": "9:00-11:00",
+        "lab": "H201"
+    },
+    {
+        "id": "20231502115",
+        "studentName": "Ghaith Mohammad Ahmad Rabaiah",
+        "section": "D2-2",
+        "lecturer": "Abdo Nasr",
+        "date": "27. Aug.",
+        "time": "9:00-11:00",
+        "lab": "H201"
+    },
+    {
+        "id": "20239402051",
+        "studentName": "Khalil Alrahman Mohammad Khalil Ayesh",
+        "section": "D2-2",
+        "lecturer": "Abdo Nasr",
+        "date": "27. Aug.",
+        "time": "9:00-11:00",
+        "lab": "H201"
+    },
+    {
+        "id": "20229701031",
+        "studentName": "Laila Adnan Qhazi Ababneh",
+        "section": "D2-2",
+        "lecturer": "Abdo Nasr",
+        "date": "27. Aug.",
+        "time": "9:00-11:00",
+        "lab": "H201"
+    },
+    {
+        "id": "20229501048",
+        "studentName": "Laith Saleh Hasan Alkhatib",
+        "section": "D2-2",
+        "lecturer": "Abdo Nasr",
+        "date": "27. Aug.",
+        "time": "9:00-11:00",
+        "lab": "H201"
+    },
+    {
+        "id": "20249404016",
+        "studentName": "Mahmoud Khaled Hussein Rizik",
+        "section": "D2-2",
+        "lecturer": "Abdo Nasr",
+        "date": "27. Aug.",
+        "time": "9:00-11:00",
+        "lab": "H201"
+    },
+    {
+        "id": "20231405075",
+        "studentName": "Mohannad Abdullah  Taha Alflaieh",
+        "section": "D2-2",
+        "lecturer": "Abdo Nasr",
+        "date": "27. Aug.",
+        "time": "9:00-11:00",
+        "lab": "H201"
+    },
+    {
+        "id": "20221701013",
+        "studentName": "Odai Fuad Ahmad Alqaisi",
+        "section": "D2-2",
+        "lecturer": "Abdo Nasr",
+        "date": "27. Aug.",
+        "time": "9:00-11:00",
+        "lab": "H201"
+    },
+    {
+        "id": "20241702005",
+        "studentName": "Raya Mohammad Sharif Alnawrasi",
+        "section": "D2-2",
+        "lecturer": "Abdo Nasr",
+        "date": "27. Aug.",
+        "time": "9:00-11:00",
+        "lab": "H201"
+    },
+    {
+        "id": "20221402056",
+        "studentName": "Rnad Auwid  Mahmoud Almaharmeh",
+        "section": "D2-2",
+        "lecturer": "Abdo Nasr",
+        "date": "27. Aug.",
+        "time": "9:00-11:00",
+        "lab": "H201"
+    },
+    {
+        "id": "20231501152",
+        "studentName": "Wa'el Zakaria Anas Al Omari",
+        "section": "D2-2",
+        "lecturer": "Abdo Nasr",
+        "date": "27. Aug.",
+        "time": "9:00-11:00",
+        "lab": "H201"
+    },
+    {
+        "id": "20241406027",
+        "studentName": "Bassel Hussein Somrain Al-Ouemer",
+        "section": "D2-3",
+        "lecturer": "Ruba Alshawabkeh",
+        "date": "27. Aug.",
+        "time": "9:00-11:00",
+        "lab": "H203"
+    },
+    {
+        "id": "20241702028",
+        "studentName": "Hala Husam Aldean Sharif  Amro",
+        "section": "D2-3",
+        "lecturer": "Ruba Alshawabkeh",
+        "date": "27. Aug.",
+        "time": "9:00-11:00",
+        "lab": "H203"
+    },
+    {
+        "id": "20241602007",
+        "studentName": "Hala Thaer Abdullah Qaralleh",
+        "section": "D2-3",
+        "lecturer": "Ruba Alshawabkeh",
+        "date": "27. Aug.",
+        "time": "9:00-11:00",
+        "lab": "H203"
+    },
+    {
+        "id": "20221701046",
+        "studentName": "Hussein Ahmad Hussein Alshahin",
+        "section": "D2-3",
+        "lecturer": "Ruba Alshawabkeh",
+        "date": "27. Aug.",
+        "time": "9:00-11:00",
+        "lab": "H203"
+    },
+    {
+        "id": "20231602037",
+        "studentName": "Leen Nidal Ali Alhasaniabualfoul",
+        "section": "D2-3",
+        "lecturer": "Ruba Alshawabkeh",
+        "date": "27. Aug.",
+        "time": "9:00-11:00",
+        "lab": "H203"
+    },
+    {
+        "id": "20239302001",
+        "studentName": "Majd Basem Bishara Hijazen",
+        "section": "D2-3",
+        "lecturer": "Ruba Alshawabkeh",
+        "date": "27. Aug.",
+        "time": "9:00-11:00",
+        "lab": "H203"
+    },
+    {
+        "id": "20232501042",
+        "studentName": "Majd S. M. Abughosh",
+        "section": "D2-3",
+        "lecturer": "Ruba Alshawabkeh",
+        "date": "27. Aug.",
+        "time": "9:00-11:00",
+        "lab": "H203"
+    },
+    {
+        "id": "20241405018",
+        "studentName": "Maya Casem Sami El Nasser",
+        "section": "D2-3",
+        "lecturer": "Ruba Alshawabkeh",
+        "date": "27. Aug.",
+        "time": "9:00-11:00",
+        "lab": "H203"
+    },
+    {
+        "id": "20231404049",
+        "studentName": "Mo'men Hani Subhi Alfukaha",
+        "section": "D2-3",
+        "lecturer": "Ruba Alshawabkeh",
+        "date": "27. Aug.",
+        "time": "9:00-11:00",
+        "lab": "H203"
+    },
+    {
+        "id": "20231501091",
+        "studentName": "Mohammed Nouman Ahmed Malkawi",
+        "section": "D2-3",
+        "lecturer": "Ruba Alshawabkeh",
+        "date": "27. Aug.",
+        "time": "9:00-11:00",
+        "lab": "H203"
+    },
+    {
+        "id": "20241702026",
+        "studentName": "Najwa Sameer Mohammad Saeed Alhasan",
+        "section": "D2-3",
+        "lecturer": "Ruba Alshawabkeh",
+        "date": "27. Aug.",
+        "time": "9:00-11:00",
+        "lab": "H203"
+    },
+    {
+        "id": "20249405028",
+        "studentName": "Omar Mohammed Ahmad Obeidat",
+        "section": "D2-3",
+        "lecturer": "Ruba Alshawabkeh",
+        "date": "27. Aug.",
+        "time": "9:00-11:00",
+        "lab": "H203"
+    },
+    {
+        "id": "20241103254",
+        "studentName": "Qusai Samer Salah Abdul Kareem",
+        "section": "D2-3",
+        "lecturer": "Ruba Alshawabkeh",
+        "date": "27. Aug.",
+        "time": "9:00-11:00",
+        "lab": "H203"
+    },
+    {
+        "id": "20241701033",
+        "studentName": "Rahmeh Ahmad Ali Aloran",
+        "section": "D2-3",
+        "lecturer": "Ruba Alshawabkeh",
+        "date": "27. Aug.",
+        "time": "9:00-11:00",
+        "lab": "H203"
+    },
+    {
+        "id": "20241702025",
+        "studentName": "Razan Majdi Abdel-Majid Dgaish",
+        "section": "D2-3",
+        "lecturer": "Ruba Alshawabkeh",
+        "date": "27. Aug.",
+        "time": "9:00-11:00",
+        "lab": "H203"
+    },
+    {
+        "id": "20249502144",
+        "studentName": "Ru'a Dakhil A.rahman Al-Jaraideh",
+        "section": "D2-3",
+        "lecturer": "Ruba Alshawabkeh",
+        "date": "27. Aug.",
+        "time": "9:00-11:00",
+        "lab": "H203"
+    },
+    {
+        "id": "20249501186",
+        "studentName": "Saleh Hussein Saleh Alqassas",
+        "section": "D2-3",
+        "lecturer": "Ruba Alshawabkeh",
+        "date": "27. Aug.",
+        "time": "9:00-11:00",
+        "lab": "H203"
+    },
+    {
+        "id": "20239602008",
+        "studentName": "Sama Sameer Zuheir Obeid",
+        "section": "D2-3",
+        "lecturer": "Ruba Alshawabkeh",
+        "date": "27. Aug.",
+        "time": "9:00-11:00",
+        "lab": "H203"
+    },
+    {
+        "id": "20241501042",
+        "studentName": "Sama' Ahmad M.wasef Aldasouki",
+        "section": "D2-3",
+        "lecturer": "Ruba Alshawabkeh",
+        "date": "27. Aug.",
+        "time": "9:00-11:00",
+        "lab": "H203"
+    },
+    {
+        "id": "20249103141",
+        "studentName": "Seif Muntasir Mohammad Asim Tanjeir",
+        "section": "D2-3",
+        "lecturer": "Ruba Alshawabkeh",
+        "date": "27. Aug.",
+        "time": "9:00-11:00",
+        "lab": "H203"
+    },
+    {
+        "id": "20249402117",
+        "studentName": "Yousef Rani Abdul Hamid Abu-Taha",
+        "section": "D2-3",
+        "lecturer": "Ruba Alshawabkeh",
+        "date": "27. Aug.",
+        "time": "9:00-11:00",
+        "lab": "H203"
+    },
+    {
+        "id": "20241501156",
+        "studentName": "Zaid Sufyan Salem Al-Etaiwi",
+        "section": "D2-3",
+        "lecturer": "Ruba Alshawabkeh",
+        "date": "27. Aug.",
+        "time": "9:00-11:00",
+        "lab": "H203"
+    },
+    {
+        "id": "20241901012",
+        "studentName": "Abdal Rahman Ali Saleh Abu Alzainat",
+        "section": "D2-1",
+        "lecturer": "Dalia Mohammed",
+        "date": "27. Aug.",
+        "time": "9:00-11:00",
+        "lab": "H202"
+    },
+    {
+        "id": "20231901095",
+        "studentName": "Abedalqader Mohammad  Shafiq Freihat",
+        "section": "D2-1",
+        "lecturer": "Dalia Mohammed",
+        "date": "27. Aug.",
+        "time": "9:00-11:00",
+        "lab": "H202"
+    },
+    {
+        "id": "20241302075",
+        "studentName": "Ahmad Khaled Ahmad Jallad",
+        "section": "D2-1",
+        "lecturer": "Dalia Mohammed",
+        "date": "27. Aug.",
+        "time": "9:00-11:00",
+        "lab": "H202"
+    },
+    {
+        "id": "20241901016",
+        "studentName": "Albaraa Riziq Yaseen Alsalti",
+        "section": "D2-1",
+        "lecturer": "Dalia Mohammed",
+        "date": "27. Aug.",
+        "time": "9:00-11:00",
+        "lab": "H202"
+    },
+    {
+        "id": "20231901082",
+        "studentName": "Anal Habis Turki Albalawneh",
+        "section": "D2-1",
+        "lecturer": "Dalia Mohammed",
+        "date": "27. Aug.",
+        "time": "9:00-11:00",
+        "lab": "H202"
+    },
+    {
+        "id": "20231901107",
+        "studentName": "Ayham Samer Ahmad Albdour",
+        "section": "D2-1",
+        "lecturer": "Dalia Mohammed",
+        "date": "27. Aug.",
+        "time": "9:00-11:00",
+        "lab": "H202"
+    },
+    {
+        "id": "20241901027",
+        "studentName": "Baha Badie Tawfiq Shahrouri",
+        "section": "D2-1",
+        "lecturer": "Dalia Mohammed",
+        "date": "27. Aug.",
+        "time": "9:00-11:00",
+        "lab": "H202"
+    },
+    {
+        "id": "20241901042",
+        "studentName": "Banan Ayman Ahmad Harahsheh",
+        "section": "D2-1",
+        "lecturer": "Dalia Mohammed",
+        "date": "27. Aug.",
+        "time": "9:00-11:00",
+        "lab": "H202"
+    },
+    {
+        "id": "20241901014",
+        "studentName": "Dalia Jamal Jumal Al Haj",
+        "section": "D2-1",
+        "lecturer": "Dalia Mohammed",
+        "date": "27. Aug.",
+        "time": "9:00-11:00",
+        "lab": "H202"
+    },
+    {
+        "id": "20241901032",
+        "studentName": "Habeeb Ibrahim Noayran Al-Shoufeyeen",
+        "section": "D2-1",
+        "lecturer": "Dalia Mohammed",
+        "date": "27. Aug.",
+        "time": "9:00-11:00",
+        "lab": "H202"
+    },
+    {
+        "id": "20241901044",
+        "studentName": "Hiba Abdallah Abdal Nabi Aldalain",
+        "section": "D2-1",
+        "lecturer": "Dalia Mohammed",
+        "date": "27. Aug.",
+        "time": "9:00-11:00",
+        "lab": "H202"
+    },
+    {
+        "id": "20241901010",
+        "studentName": "Laith Moh'd Ghazi Al Qam",
+        "section": "D2-1",
+        "lecturer": "Dalia Mohammed",
+        "date": "27. Aug.",
+        "time": "9:00-11:00",
+        "lab": "H202"
+    },
+    {
+        "id": "20241702008",
+        "studentName": "Leen Auwid Ahmad Almaharmeh",
+        "section": "D2-1",
+        "lecturer": "Dalia Mohammed",
+        "date": "27. Aug.",
+        "time": "9:00-11:00",
+        "lab": "H202"
+    },
+    {
+        "id": "20241901040",
+        "studentName": "Marwa Radi Aref Freihat",
+        "section": "D2-1",
+        "lecturer": "Dalia Mohammed",
+        "date": "27. Aug.",
+        "time": "9:00-11:00",
+        "lab": "H202"
+    },
+    {
+        "id": "20241901004",
+        "studentName": "Mohammad Adel Khalaf Alshawabkeh",
+        "section": "D2-1",
+        "lecturer": "Dalia Mohammed",
+        "date": "27. Aug.",
+        "time": "9:00-11:00",
+        "lab": "H202"
+    },
+    {
+        "id": "20241901007",
+        "studentName": "Mohanad Zaid Ibrahim Alsha'ar",
+        "section": "D2-1",
+        "lecturer": "Dalia Mohammed",
+        "date": "27. Aug.",
+        "time": "9:00-11:00",
+        "lab": "H202"
+    },
+    {
+        "id": "20241901036",
+        "studentName": "Omar Naser Ali Aletawi",
+        "section": "D2-1",
+        "lecturer": "Dalia Mohammed",
+        "date": "27. Aug.",
+        "time": "9:00-11:00",
+        "lab": "H202"
+    },
+    {
+        "id": "20231901089",
+        "studentName": "Osaid Khaleel Sabri Alhawawreh",
+        "section": "D2-1",
+        "lecturer": "Dalia Mohammed",
+        "date": "27. Aug.",
+        "time": "9:00-11:00",
+        "lab": "H202"
+    },
+    {
+        "id": "20242901024",
+        "studentName": "Reem Husham Hashim Al-Sammarraie",
+        "section": "D2-1",
+        "lecturer": "Dalia Mohammed",
+        "date": "27. Aug.",
+        "time": "9:00-11:00",
+        "lab": "H202"
+    },
+    {
+        "id": "20249602033",
+        "studentName": "Sara Muammar Majdi Aljunaidi",
+        "section": "D2-1",
+        "lecturer": "Dalia Mohammed",
+        "date": "27. Aug.",
+        "time": "9:00-11:00",
+        "lab": "H202"
+    },
+    {
+        "id": "20231901103",
+        "studentName": "Yazan Mohammad Khaled Obeidat",
+        "section": "D2-1",
+        "lecturer": "Dalia Mohammed",
+        "date": "27. Aug.",
+        "time": "9:00-11:00",
+        "lab": "H202"
+    }
+];
+       const examTimes = {
+    speaking: "09:30",
+    speakingDate: "23.08.2025", // تاريخ المحادثة
+    reading: "09:30", 
+    listening: "11:00",
+    writing: "11:45",
+    writtenDate: "24.08.2025" // تاريخ بقية الاختبارات
+};
+
+       // DOM elements
+        const searchInput = document.getElementById('searchInput');
+        const searchBtn = document.getElementById('searchBtn');
+        const clearBtn = document.getElementById('clearBtn');
+        const resultsArea = document.getElementById('resultsArea');
+        const popup = document.getElementById('popup');
+const closePopupBtn = document.getElementById('closePopupBtn');
+
+        // Search function
+        function searchStudent() {
+            const searchTerm = searchInput.value.trim();
+            
+            if (!searchTerm) {
+                displayError('Please enter a Participant No or ID');
+                return;
+            }
+
+           const student = studentData.find(s => s.id.toLowerCase() === searchTerm.toLowerCase());
+
+            if (student) {
+                displayStudent(student);
+            } else {
+                displayError('No record found. Please check the number and try again.');
+            }
+        }
+
+        // --- التعديل رقم 2: تبسيط دالة العرض ---
+        function displayStudent(student) {
+          resultsArea.innerHTML = `
+    <div class="student-card">
+        <h3>Student Information</h3>
+        
+        <div class="student-info">
+            <div class="info-item">
+                <div class="info-label">Student ID</div>
+                <div class="info-value">${student.id}</div>
+            </div>
+            <div class="info-item">
+                <div class="info-label">Student Name</div>
+                <div class="info-value">${student.studentName}</div>
+            </div>
+            <div class="info-item">
+                <div class="info-label">Section</div>
+                <div class="info-value">${student.section}</div>
+            </div>
+            <div class="info-item">
+                <div class="info-label">Lecturer</div>
+                <div class="info-value">${student.lecturer}</div>
+            </div>
+            <div class="info-item">
+                <div class="info-label">Date</div>
+                <div class="info-value">${student.date}</div>
+            </div>
+           <div class="info-item info-item-accent glow-border">
+    <div class="info-label">Time</div>
+    <div class="info-value">${student.time}</div>
+</div>
+<div class="info-item info-item-accent glow-border">
+    <div class="info-label">Lab</div>
+    <div class="info-value">${student.lab}</div>
+</div>
+
+        </div>
+    </div>
+`;
+        }
+
+        // Display error message
+        function displayError(message) {
+            resultsArea.innerHTML = `
+                <div class="error-message">
+                    ${message}
+                </div>
+            `;
+        }
+
+        // Clear function
+        function clearSearch() {
+            searchInput.value = '';
+            resultsArea.innerHTML = '<div class="no-results">Enter a Participant No or ID to search</div>';
+            searchInput.focus();
+        }
+        // Event listener to close the popup
+closePopupBtn.addEventListener('click', function() {
+    popup.style.display = 'none';
+});
+
+        // Event listeners
+        searchBtn.addEventListener('click', searchStudent);
+        clearBtn.addEventListener('click', clearSearch);
+
+        searchInput.addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                searchStudent();
+            }
+        });
+
+        window.addEventListener('load', function() {
+    searchInput.focus();
+    popup.style.display = 'flex'; // <-- أضف هذا السطر لإظهار النافذة عند تحميل الصفحة
+});
+    </script>
+</body>
+</html>
